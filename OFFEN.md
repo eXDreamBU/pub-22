@@ -8,6 +8,7 @@ Die eine Liste offener Punkte. Erledigtes fliegt raus (die Geschichte steht in g
 
 ## 2. Technik
 - Graphify über das Projekt laufen lassen (jetzt gibt es genug Code).
+- Skill-Review neue-version: Arbeitsordner, Vorschau im Worktree, Planseite auch für kleine Funktionen, Logins vor dem Bauen prüfen, Hauptordner nach dem Merge aktualisieren (7 Beobachtungen).
 
 ## 3. Ideen
 - (keine)
