@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="de" data-lavish-annotate="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pub 22 – Plan Getränkesuche</title>
+<style>
+  :root { --bg:#f6f5f2; --panel:#fff; --panel-2:#efede8; --line:#e3e0d9; --text:#1c1a17; --muted:#6f6960; --accent:#b8913f; --accent-ink:#8a6a24; --accent-text:#1c1a17; --ok:#2e8b57; --danger:#c2482f; --shadow:0 1px 2px rgb(60 45 20/.06),0 4px 14px rgb(60 45 20/.07); --card-border:transparent; color-scheme:light; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f0e0c; --panel:#1a1815; --panel-2:#23201b; --line:#2f2b25; --text:#f1ece2; --muted:#9c9487; --accent:#d2ae62; --accent-ink:#d2ae62; --accent-text:#17140e; --ok:#3fa36b; --danger:#e0664c; --shadow:none; --card-border:var(--line); color-scheme:dark; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:500 16px/1.5 'Avenir Next','Segoe UI',system-ui,sans-serif; }
+  main { max-width:1060px; margin:0 auto; padding:2.5rem 1.2rem 4rem; }
+  section { margin-top:3.2rem; }
+  h1 { font-size:2.2rem; line-height:1.15; margin:.3rem 0 .8rem; font-weight:600; }
+  h2 { font-size:1.45rem; margin:0 0 .8rem; font-weight:600; }
+  h3 { font-size:1.05rem; margin:0 0 .4rem; }
+  p { max-width:44rem; margin:.4rem 0; } li { margin:.3rem 0; max-width:46rem; }
+  .muted { color:var(--muted); } .gold { color:var(--accent-ink); }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:1.6rem; }
+  button { font:inherit; font-weight:600; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:.6rem 1rem; min-height:44px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-text); }
+  input[type=search], textarea { font:inherit; width:100%; color:var(--text); background:var(--panel-2); border:1px solid transparent; border-radius:10px; padding:.65rem .8rem; }
+  input[type=search]:focus, textarea:focus { outline:none; background:var(--panel); border-color:var(--accent); }
+  svg { width:100%; height:auto; }
+  /* iPad mock */
+  .ipad { border:10px solid #222; border-radius:24px; background:var(--bg); overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) 260px; height:590px; }
+  .menu { padding:1rem 1.1rem; display:flex; flex-direction:column; gap:.8rem; min-height:0; min-width:0; }
+  .head { display:flex; align-items:baseline; gap:.6rem; } .head b { font-size:1.4rem; } .head span { margin-left:auto; }
+  .find { position:relative; } .find input { padding-right:3rem; min-height:46px; } .find input::-webkit-search-cancel-button { display:none; }
+  .find button { position:absolute; right:3px; top:3px; min-height:40px; width:40px; padding:0; background:none; border:0; color:var(--muted); font-size:1.1rem; }
+  .cats { display:flex; gap:.45rem; overflow-x:auto; scrollbar-width:none; flex:none; }
+  .chip { border-radius:99px; min-height:40px; padding:.3rem .9rem; white-space:nowrap; font-weight:500; }
+  .chip.on { background:var(--text); color:var(--bg); border-color:var(--text); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); grid-auto-rows:min-content; gap:.7rem; overflow-y:auto; min-height:0; padding:2px 2px 1rem; }
+  .tile { text-align:left; display:grid; gap:.35rem; padding:.75rem; border:1px solid var(--card-border); border-radius:14px; box-shadow:var(--shadow); overflow-wrap:anywhere; }
+  .tile small { color:var(--muted); font-weight:500; } .tile .foot { display:flex; justify-content:space-between; align-items:center; font-size:.9rem; }
+  .plus { width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--accent-text); display:grid; place-items:center; }
+  .none { grid-column:1/-1; padding:1rem 0; }
+  .deckel { background:var(--panel); border-left:1px solid var(--line); padding:1rem; overflow-y:auto; }
+  .line { display:flex; gap:.6rem; padding:.45rem 0; border-bottom:1px solid var(--line); font-size:.95rem; } .line span:nth-child(2) { flex:1; min-width:0; }
+  .sum { display:flex; justify-content:space-between; font-size:1.2rem; font-weight:600; padding-top:.8rem; }
+  @media (max-width:760px) { .ipad { grid-template-columns:minmax(0,1fr); height:auto; } .menu { height:480px; } .deckel { border-left:0; border-top:1px solid var(--line); } }
+  .try { display:flex; flex-wrap:wrap; gap:.5rem; margin:.8rem 0; }
+  table { border-collapse:collapse; width:100%; } td,th { text-align:left; padding:.55rem .8rem .55rem 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  fieldset { border:0; border-top:1px solid var(--line); padding:1.1rem 0; margin:0; min-width:0; } legend { font-weight:600; font-size:1.05rem; padding:0 .6rem 0 0; }
+  label.opt { display:flex; gap:.7rem; padding:.55rem 0; cursor:pointer; } label.opt input { width:20px; height:20px; flex:none; accent-color:var(--accent); margin-top:.15rem; }
+  label.opt span span { display:block; font-weight:500; color:var(--muted); font-size:.93rem; }
+</style>
+<script type="application/json" data-lavish-revisions>
+[{ "id": "r1", "label": "Entwurf", "timestamp": "2026-12-25T22:51:30Z", "summary": "Erster Entwurf mit Suche zum Ausprobieren" }]
+</script>
+</head>
+<body>
+<main>
+<header>
+  <p class="muted">Plan · Getränkesuche · 25.12.2026 · baut auf 0.6 auf</p>
+  <h1>Getränk eintippen statt suchen</h1>
+  <p>Am Deckel kommt ein Suchfeld dazu. Man tippt ein paar Buchstaben, sieht sofort die passenden Getränke aus allen Kategorien und bucht mit einem Tipp. Die Kategorien bleiben, wie sie sind.</p>
+</header>
+
+<section>
+  <h2>Zum Ausprobieren</h2>
+  <p>So sähe der Deckel aus, mit der Start-Getränkekarte der App. Tipp selbst etwas ein oder nimm ein Beispiel:</p>
+  <div class="try" id="try"></div>
+  <div class="ipad" id="mock">
+    <div class="menu">
+      <div class="head"><b>Tisch 3</b><span class="muted">seit 20:15</span></div>
+      <div class="find" id="find"><input type="search" id="q" placeholder="Getränk suchen" aria-label="Getränk suchen" autocomplete="off"><button id="clear" aria-label="Suche leeren" hidden>✕</button></div>
+      <div class="cats" id="cats"></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="deckel"><b>Deckel</b><div id="lines"></div><div class="sum"><span>Summe</span><span id="sum">0,00 €</span></div></div>
+  </div>
+  <p class="muted">Die Auswahl weiter unten ändert diese Vorschau sofort mit. „Frei eintragen“ ist hier nur angedeutet.</p>
+</section>
+
+<section>
+  <h2>Warum das hilft</h2>
+  <svg viewBox="0 0 900 230" role="img" aria-label="Heute: Kategorie raten, blättern, Kachel antippen. Mit Suche: Buchstaben tippen, Kachel antippen.">
+    <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <g font-size="15" fill="currentColor" font-family="inherit">
+      <text x="0" y="56" font-weight="600">Heute</text><text x="0" y="176" font-weight="600">Mit Suche</text>
+      <g text-anchor="middle">
+        <g id="h1"><title>Man muss wissen, in welcher der 13 Kategorien das Getränk steht</title><rect x="110" y="20" width="210" height="60" rx="12" fill="none" stroke="currentColor" opacity=".5"/><text x="215" y="55">Kategorie überlegen</text></g>
+        <g id="h2"><title>In Mischgetränke stehen 40 Kacheln</title><rect x="380" y="20" width="210" height="60" rx="12" fill="none" stroke="currentColor" opacity=".5"/><text x="485" y="55">bis zu 40 Kacheln lesen</text></g>
+        <g id="h3"><title>Bucht das Getränk</title><rect x="650" y="20" width="210" height="60" rx="12" fill="none" stroke="currentColor" opacity=".5"/><text x="755" y="55">Kachel antippen</text></g>
+        <g id="n1"><title>Zum Beispiel hav für Havana Club</title><rect x="110" y="140" width="210" height="60" rx="12" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="215" y="175">„hav“ eintippen</text></g>
+        <g id="n2"><title>Bucht das Getränk</title><rect x="380" y="140" width="210" height="60" rx="12" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="485" y="175">Kachel antippen</text></g>
+      </g>
+      <g stroke="currentColor" fill="none" marker-end="url(#arr)"><path d="M320 50H376"/><path d="M590 50H646"/><path d="M320 170H376"/></g>
+    </g>
+  </svg>
+  <p>Die Start-Karte hat 152 Kacheln in 13 Kategorien. Am vollsten sind Mischgetränke (40) und Spirituosen (36).</p>
+</section>
+
+<section>
+  <h2>Wie die Suche findet</h2>
+  <table>
+    <tr><th>Eingabe</th><th>Was passiert</th></tr>
+    <tr><td>jager</td><td>Findet Jägermeister. Groß- und Kleinschreibung und Umlaut-Punkte sind egal.</td></tr>
+    <tr><td>cola 0,5</td><td>Mehrere Wörter grenzen ein, auch die Größe zählt mit.</td></tr>
+    <tr><td>gin</td><td>Zuerst Namen mit einem Wort, das so anfängt (Ginger Ale, Gin, Gin Mix), danach Treffer mitten im Wort (Virgin Colada).</td></tr>
+    <tr><td>whisky</td><td>Auch der Name der Kategorie zählt, diese Treffer stehen hinten.</td></tr>
+  </table>
+  <ul>
+    <li>Ausgeblendete Getränke erscheinen nicht. Die zuletzt frei eingetragenen Getränke werden mitgesucht.</li>
+    <li>Auf jedem Treffer steht klein die Kategorie, damit man „Wodka“ und „Wodka Mix“ sicher unterscheidet.</li>
+    <li>Tippt man eine Kategorie an, ist die Suche leer und die Kategorie offen.</li>
+    <li>Die Tastatur geht erst auf, wenn man ins Suchfeld tippt. Ist der Deckel angeschrieben und der Gast nicht da, gibt es kein Suchfeld, wie heute bei den Kacheln.</li>
+  </ul>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Technik und Test</h2>
+    <ul>
+      <li>Eine kleine Funktion <code>searchProducts</code> in <code>src/lib/menu.ts</code>, das Feld in <code>src/ui/TabPanel.svelte</code>. Gebucht wird wie bisher über <code>addItem</code>.</li>
+      <li>Es wird nichts Neues gespeichert. Daten und alte Sicherungen bleiben unverändert.</li>
+      <li>Automatische Tests für Umlaute, mehrere Wörter, Größe, Reihenfolge, Kategorie und „nichts gefunden“.</li>
+      <li>Bildschirmfotos hell und dunkel, danach dein Test auf dem iPad.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Risiken und Weggelassenes</h2>
+    <ul>
+      <li><b>Tastatur:</b> Sie verdeckt auf dem iPad den unteren Teil. Die Treffer stehen deshalb oben. Wie es sich anfühlt, zeigt erst der Test auf dem iPad.</li>
+      <li><b>Platz:</b> Ein festes Suchfeld schiebt die Kacheln etwa eine Zeile nach unten.</li>
+      <li><b>Weggelassen:</b> Tippfehler ausgleichen („Jegermeister“). Meist reichen drei Buchstaben.</li>
+      <li><b>Weggelassen:</b> Liste der meistverkauften Getränke und Suche in den Einstellungen.</li>
+    </ul>
+  </div>
+</section>
+
+<section data-lavish-question="plan">
+  <h2>Passt der Plan?</h2>
+  <form id="f">
+    <fieldset><legend>Wo steht die Suche?</legend>
+      <label class="opt"><input type="radio" name="platz" value="immer sichtbar" checked><span>Immer sichtbar über den Kategorien (empfohlen)<span>Ein Tipp hinein und lostippen.</span></span></label>
+      <label class="opt"><input type="radio" name="platz" value="Knopf mit Lupe"><span>Nur ein Knopf „Suche“ vor den Kategorien<span>Spart Platz, das Feld geht erst beim Antippen auf.</span></span></label>
+    </fieldset>
+    <fieldset><legend>Nach dem Antippen eines Treffers</legend>
+      <label class="opt"><input type="radio" name="danach" value="Suche leeren" checked><span>Suche leeren (empfohlen)<span>Kategorien sind wieder da. Mehr davon geht über das + am Deckel.</span></span></label>
+      <label class="opt"><input type="radio" name="danach" value="Suche bleibt stehen"><span>Suche bleibt stehen<span>Gut für dreimal Wodka. Vor dem nächsten Getränk muss man mit ✕ leeren.</span></span></label>
+    </fieldset>
+    <fieldset><legend>Wenn nichts gefunden wird</legend>
+      <label class="opt"><input type="radio" name="leer" value="Frei eintragen anbieten" checked><span>Knopf „… frei eintragen“ (empfohlen)<span>Öffnet „＋ Frei“, der Name ist schon ausgefüllt, nur der Preis fehlt.</span></span></label>
+      <label class="opt"><input type="radio" name="leer" value="nur Hinweis"><span>Nur der Hinweis „Kein Getränk gefunden“<span>„＋ Frei“ tippt man dann selbst an.</span></span></label>
+    </fieldset>
+    <fieldset><legend>Gesamt</legend>
+      <label class="opt"><input type="radio" name="ok" value="Ja, los" checked><span>Ja, los</span></label>
+      <label class="opt"><input type="radio" name="ok" value="Ändern"><span>Ändern (bitte unten schreiben)</span></label>
+      <textarea name="note" rows="3" aria-label="Anmerkung" placeholder="Anmerkung (freiwillig)"></textarea>
+    </fieldset>
+    <button type="submit" class="primary">Antwort senden</button> <span id="sent" role="status" class="muted"></span>
+  </form>
+</section>
+</main>
+<script>
+const MENU = [{"category":"Alkoholfrei","name":"Coca Cola","size":"0,3 l","priceCents":330},{"category":"Alkoholfrei","name":"Coca Cola","size":"0,5 l","priceCents":450},{"category":"Alkoholfrei","name":"Cola light","size":"0,33 l","priceCents":330},{"category":"Alkoholfrei","name":"Cola Zero","size":"0,33 l","priceCents":330},{"category":"Alkoholfrei","name":"Mezzo Mix","size":"0,33 l","priceCents":330},{"category":"Alkoholfrei","name":"Sprite","size":"0,33 l","priceCents":330},{"category":"Alkoholfrei","name":"Fanta","size":"0,33 l","priceCents":330},{"category":"Alkoholfrei","name":"Ginger Ale","size":"0,2 l","priceCents":330},{"category":"Alkoholfrei","name":"Bitter Lemon","size":"0,2 l","priceCents":330},{"category":"Alkoholfrei","name":"Wildberry","size":"0,2 l","priceCents":330},{"category":"Alkoholfrei","name":"Wasser","size":"0,3 l","priceCents":280},{"category":"Alkoholfrei","name":"Wasser","size":"1,0 l","priceCents":600},{"category":"Bier vom Fass","name":"Mönchshof/Veltins","size":"0,3 l","priceCents":330},{"category":"Bier vom Fass","name":"Mönchshof/Veltins","size":"0,5 l","priceCents":500},{"category":"Flaschenbier","name":"Sternla","size":"0,5 l","priceCents":500},{"category":"Flaschenbier","name":"Früh Kölsch","size":"0,33 l","priceCents":330},{"category":"Flaschenbier","name":"Veltins","size":"0,33 l","priceCents":330},{"category":"Flaschenbier","name":"Veltins Pülleken","size":"0,33 l","priceCents":330},{"category":"Flaschenbier","name":"Veltins alkoholfrei","size":"0,33 l","priceCents":330},{"category":"Flaschenbier","name":"Veltins V+","size":"0,33 l","priceCents":330},{"category":"Flaschenbier","name":"Mönchshof Kellerbier","size":"0,5 l","priceCents":500},{"category":"Flaschenbier","name":"Mönchshof Landbier","size":"0,5 l","priceCents":500},{"category":"Flaschenbier","name":"Corona","size":"0,33 l","priceCents":450},{"category":"Flaschenbier","name":"Desperados","size":"0,33 l","priceCents":450},{"category":"Weißbier","name":"Kapuziner Weizen","size":"0,5 l","priceCents":500},{"category":"Weißbier","name":"Kapuziner Kristall","size":"0,5 l","priceCents":500},{"category":"Weißbier","name":"Kapuziner Weizen alkoholfrei","size":"0,5 l","priceCents":500},{"category":"Weißbier","name":"Maisel´s Weizen","size":"0,5 l","priceCents":500},{"category":"Weißbier","name":"Maisel´s Weizen alkoholfrei","size":"0,5 l","priceCents":500},{"category":"Apfelwein & Säfte","name":"Possmann Apfelwein","size":"0,33 l","priceCents":350},{"category":"Apfelwein & Säfte","name":"Orangensaft","size":"0,3 l","priceCents":350},{"category":"Apfelwein & Säfte","name":"Apfelsaft","size":"0,3 l","priceCents":350},{"category":"Energy Drinks","name":"Red Bull","size":"0,25 l","priceCents":350},{"category":"Energy Drinks","name":"Effect Energy","size":"1,0 l","priceCents":700},{"category":"Spirituosen","name":"Mix-Aufpreis","priceCents":50},{"category":"Spirituosen","name":"Berliner Luft","size":"2 cl","priceCents":250},{"category":"Spirituosen","name":"Fürst Bismark","size":"2 cl","priceCents":250},{"category":"Spirituosen","name":"Ouzo","size":"2 cl","priceCents":250},{"category":"Spirituosen","name":"Raki","size":"2 cl","priceCents":250},{"category":"Spirituosen","name":"Klopfer","size":"2 cl","priceCents":250},{"category":"Spirituosen","name":"Jägermeister","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Ramazotti","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Tequila Silver/Gold","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Baileys","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Mariacron","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Goldkrone","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Ficken Likör","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Scharfes Luder","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Scharfer Papa Fuego","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Fireball Likör","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Date Drink","size":"2 cl","priceCents":300},{"category":"Spirituosen","name":"Asbach","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Bacardi","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Havana Club","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Captain Morgan","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Southern Comfort","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Wodka","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Gin","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Pernot","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Mr. Jekyll Absinth","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Absinth 66","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Montelobos Mezcal","size":"2 cl","priceCents":350},{"category":"Spirituosen","name":"Zündkerzen Likör","size":"2 cl","priceCents":400},{"category":"Spirituosen","name":"Kleiner Spritzer Likör","size":"2 cl","priceCents":400},{"category":"Spirituosen","name":"Waldecker Kirsch","size":"2 cl","priceCents":400},{"category":"Spirituosen","name":"Hamlet Absinth","size":"2 cl","priceCents":400},{"category":"Spirituosen","name":"Gletscher Eis","size":"2 cl","priceCents":400},{"category":"Spirituosen","name":"Bergfeuer Likör","size":"2 cl","priceCents":400},{"category":"Spirituosen","name":"Absinth 70%","size":"2 cl","priceCents":400},{"category":"Spirituosen","name":"Prinz Alte Marille","size":"2 cl","priceCents":400},{"category":"Whisky","name":"Mix-Aufpreis","priceCents":50},{"category":"Whisky","name":"Jim Beam","size":"2 cl","priceCents":350},{"category":"Whisky","name":"Jack Daniels","size":"2 cl","priceCents":400},{"category":"Whisky","name":"Gentleman Jack","size":"2 cl","priceCents":500},{"category":"Whisky","name":"Johnny Walker","size":"2 cl","priceCents":500},{"category":"Whisky","name":"Chivas Regal","size":"2 cl","priceCents":500},{"category":"Mischgetränke","name":"Berliner Luft Mix","priceCents":300},{"category":"Mischgetränke","name":"Fürst Bismark Mix","priceCents":300},{"category":"Mischgetränke","name":"Ouzo Mix","priceCents":300},{"category":"Mischgetränke","name":"Raki Mix","priceCents":300},{"category":"Mischgetränke","name":"Klopfer Mix","priceCents":300},{"category":"Mischgetränke","name":"Jägermeister Mix","priceCents":350},{"category":"Mischgetränke","name":"Ramazotti Mix","priceCents":350},{"category":"Mischgetränke","name":"Tequila Silver/Gold Mix","priceCents":350},{"category":"Mischgetränke","name":"Baileys Mix","priceCents":350},{"category":"Mischgetränke","name":"Mariacron Mix","priceCents":350},{"category":"Mischgetränke","name":"Goldkrone Mix","priceCents":350},{"category":"Mischgetränke","name":"Ficken Likör Mix","priceCents":350},{"category":"Mischgetränke","name":"Scharfes Luder Mix","priceCents":350},{"category":"Mischgetränke","name":"Scharfer Papa Fuego Mix","priceCents":350},{"category":"Mischgetränke","name":"Fireball Likör Mix","priceCents":350},{"category":"Mischgetränke","name":"Date Drink Mix","priceCents":350},{"category":"Mischgetränke","name":"Asbach Mix","priceCents":400},{"category":"Mischgetränke","name":"Bacardi Mix","priceCents":400},{"category":"Mischgetränke","name":"Havana Club Mix","priceCents":400},{"category":"Mischgetränke","name":"Captain Morgan Mix","priceCents":400},{"category":"Mischgetränke","name":"Southern Comfort Mix","priceCents":400},{"category":"Mischgetränke","name":"Wodka Mix","priceCents":400},{"category":"Mischgetränke","name":"Gin Mix","priceCents":400},{"category":"Mischgetränke","name":"Pernot Mix","priceCents":400},{"category":"Mischgetränke","name":"Mr. Jekyll Absinth Mix","priceCents":400},{"category":"Mischgetränke","name":"Absinth 66 Mix","priceCents":400},{"category":"Mischgetränke","name":"Montelobos Mezcal Mix","priceCents":400},{"category":"Mischgetränke","name":"Zündkerzen Likör Mix","priceCents":450},{"category":"Mischgetränke","name":"Kleiner Spritzer Likör Mix","priceCents":450},{"category":"Mischgetränke","name":"Waldecker Kirsch Mix","priceCents":450},{"category":"Mischgetränke","name":"Hamlet Absinth Mix","priceCents":450},{"category":"Mischgetränke","name":"Gletscher Eis Mix","priceCents":450},{"category":"Mischgetränke","name":"Bergfeuer Likör Mix","priceCents":450},{"category":"Mischgetränke","name":"Absinth 70% Mix","priceCents":450},{"category":"Mischgetränke","name":"Prinz Alte Marille Mix","priceCents":450},{"category":"Mischgetränke","name":"Jim Beam Mix","priceCents":400},{"category":"Mischgetränke","name":"Jack Daniels Mix","priceCents":450},{"category":"Mischgetränke","name":"Gentleman Jack Mix","priceCents":550},{"category":"Mischgetränke","name":"Johnny Walker Mix","priceCents":550},{"category":"Mischgetränke","name":"Chivas Regal Mix","priceCents":550},{"category":"Cocktails","name":"Lillet mit Wildberry & Beeren","size":"0,3 l","priceCents":700},{"category":"Cocktails","name":"Aperol Spritz","size":"0,3 l","priceCents":700},{"category":"Cocktails","name":"Sex on the Beach","size":"0,2 l","priceCents":700},{"category":"Cocktails","name":"Pina Colada","size":"0,2 l","priceCents":700},{"category":"Cocktails","name":"Tequila Sunrise","size":"0,2 l","priceCents":700},{"category":"Cocktails","name":"Mojito","size":"0,2 l","priceCents":700},{"category":"Cocktails","name":"Mai Tai","size":"0,2 l","priceCents":700},{"category":"Cocktails","name":"Zombie","size":"0,2 l","priceCents":700},{"category":"Cocktails","name":"Caipirinha","size":"0,2 l","priceCents":700},{"category":"Cocktails","name":"Swimming Pool","size":"0,2 l","priceCents":700},{"category":"Cocktails","name":"Red Berry (alkoholfrei)","size":"0,2 l","priceCents":500},{"category":"Cocktails","name":"Virgin Colada (alkoholfrei)","size":"0,2 l","priceCents":500},{"category":"Cocktails","name":"Tropical Mystery (alkoholfrei)","size":"0,2 l","priceCents":500},{"category":"Cocktails","name":"Big Apple (alkoholfrei)","size":"0,2 l","priceCents":500},{"category":"Wein & Sekt","name":"Rotwein Rioja (trocken)","size":"0,2 l","priceCents":500},{"category":"Wein & Sekt","name":"Rotwein Rioja (trocken)","size":"0,5 l","priceCents":1000},{"category":"Wein & Sekt","name":"Rotwein Chianti (trocken)","size":"0,2 l","priceCents":500},{"category":"Wein & Sekt","name":"Rotwein Chianti (trocken)","size":"0,5 l","priceCents":1000},{"category":"Wein & Sekt","name":"Weißwein Sauvignon (trocken)","size":"0,2 l","priceCents":500},{"category":"Wein & Sekt","name":"Weißwein Sauvignon (trocken)","size":"0,5 l","priceCents":1000},{"category":"Wein & Sekt","name":"Rosé Rioja (Cepa Lebrel)","size":"0,2 l","priceCents":500},{"category":"Wein & Sekt","name":"Rosé Rioja (Cepa Lebrel)","size":"0,5 l","priceCents":1000},{"category":"Wein & Sekt","name":"Rotkäppchen (trocken)","size":"0,2 l","priceCents":500},{"category":"Wein & Sekt","name":"Rotkäppchen (halbtrocken)","size":"0,2 l","priceCents":500},{"category":"Wein & Sekt","name":"Rotkäppchen (Rosé)","size":"0,2 l","priceCents":500},{"category":"Wein & Sekt","name":"Scavy","size":"0,2 l","priceCents":500},{"category":"Flaschenverkauf","name":"Goldkrone / Mariacron + 2 Softdrinks","priceCents":5000},{"category":"Flaschenverkauf","name":"Jim Beam / Asbach / Bacardi + 2 Softdrinks","priceCents":6000},{"category":"Flaschenverkauf","name":"Havana / Captain Morgan + 2 Softdrinks","priceCents":6000},{"category":"Flaschenverkauf","name":"Jack Daniels / Gentleman Jack + 2 Softdrinks","priceCents":7000},{"category":"Snacks","name":"Twix / Snickers / Mars","priceCents":150},{"category":"Snacks","name":"Salzstangen im Korb","priceCents":100},{"category":"Snacks","name":"Salzstangen (ganze Tüte)","priceCents":300},{"category":"Snacks","name":"Chips im Korb","priceCents":150},{"category":"Snacks","name":"Baguette (Käse / Salami)","priceCents":300},{"category":"Snacks","name":"Pizza","priceCents":700}];
+const $ = (id) => document.getElementById(id), form = $('f'), q = $('q');
+const euro = (c) => (c / 100).toFixed(2).replace('.', ',') + ' €';
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('ß', 'ss');
+function search(items, query) {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const rank = (p) => {
+    const text = fold(p.name + ' ' + (p.size ?? '')), parts = text.split(/[^a-z0-9,]+/);
+    if (words.every((w) => parts.some((t) => t.startsWith(w)))) return 0;
+    if (words.every((w) => text.includes(w))) return 1;
+    return words.every((w) => (text + ' ' + fold(p.category)).includes(w)) ? 2 : 3;
+  };
+  return items.map((p) => [rank(p), p]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+}
+const cats = [...new Set(MENU.map((p) => p.category))];
+let cat = cats[0], open = false; const tab = new Map();
+const pick = (n) => new FormData(form).get(n);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function draw() {
+  const lupe = pick('platz') === 'Knopf mit Lupe', query = q.value.trim();
+  $('find').hidden = lupe && !open; $('clear').hidden = !q.value && !(lupe && open);
+  $('cats').replaceChildren(); $('tiles').replaceChildren(); $('lines').replaceChildren();
+  const chip = (name, on, fn) => { const b = el('button', 'chip' + (on ? ' on' : ''), name); b.onclick = fn; $('cats').append(b); };
+  if (lupe && !open) chip('🔍 Suche', false, () => { open = true; draw(); q.focus(); });
+  chip('＋ Frei', false, () => {});
+  for (const c of cats) chip(c, !query && c === cat, () => { cat = c; q.value = ''; open = false; draw(); });
+  const list = query ? search(MENU, query) : MENU.filter((p) => p.category === cat);
+  for (const p of list) {
+    const b = el('button', 'tile'); if (query) b.append(el('small', '', p.category)); b.append(el('span', '', p.name));
+    const f = el('span', 'foot'); f.append(el('span', '', (p.size ? p.size + ' · ' : '') + euro(p.priceCents)), el('span', 'plus', '+')); b.append(f);
+    b.onclick = () => { tab.set(p, (tab.get(p) ?? 0) + 1); if (query && pick('danach') === 'Suche leeren') { q.value = ''; open = false; } draw(); };
+    $('tiles').append(b);
+  }
+  if (!list.length) {
+    const d = el('div', 'none'); 
+    if (pick('leer') === 'nur Hinweis') d.append(el('p', 'muted', 'Kein Getränk gefunden.'));
+    else d.append(el('p', 'muted', 'Nicht auf der Karte.'), el('button', 'primary', '„' + query + '“ frei eintragen'));
+    $('tiles').append(d);
+  }
+  let sum = 0;
+  for (const [p, n] of tab) { sum += n * p.priceCents; const l = el('div', 'line'); l.append(el('b', '', n + '×'), el('span', '', p.name + ' ' + (p.size ?? '')), el('span', '', euro(n * p.priceCents))); $('lines').append(l); }
+  if (!tab.size) $('lines').append(el('p', 'muted', 'Getränk antippen, dann steht es hier.'));
+  $('sum').textContent = euro(sum);
+}
+q.oninput = draw; $('clear').onclick = () => { q.value = ''; open = false; draw(); };
+for (const t of ['jager', 'cola 0,5', 'gin', 'whisky', 'Kilkenny']) { const b = el('button', 'chip', t); b.onclick = () => { open = true; q.value = t; draw(); }; $('try').append(b); }
+form.onchange = draw;
+form.onsubmit = (e) => {
+  e.preventDefault();
+  const a = Object.fromEntries(new FormData(form));
+  if (!window.lavish) { $('sent').textContent = 'Bitte über Lavish öffnen.'; return; }
+  window.lavish.queuePrompt(`Plan Getränkesuche: ${a.ok}. Platz: ${a.platz}. Nach Treffer: ${a.danach}. Kein Treffer: ${a.leer}.` + (a.note.trim() ? ' Anmerkung: ' + a.note.trim() : ''), { tag: 'choice', text: 'Plan Getränkesuche: ' + a.ok, element: form, data: a });
+  window.lavish.sendQueuedPrompts?.();
+  $('sent').textContent = 'Gesendet.';
+};
+draw();
+</script>
+</body>
+</html>
