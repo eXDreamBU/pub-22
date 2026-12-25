@@ -179,3 +179,28 @@ export const seedMenu: MenuItem[] = addMixDrinks(
   ),
   (mix) => mix,
 );
+
+/** Lower case without umlaut dots or accents, so "jager" finds Jägermeister. */
+const fold = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replaceAll('ß', 'ss');
+
+/**
+ * Items that contain every word of the query in name, size or category. Best first: words of the name or size that
+ * start with the query, then matches inside a word, then those that need the category; menu order within each group.
+ */
+export function searchMenu<T extends MenuItem>(items: T[], query: string): T[] {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const groups: T[][] = [[], [], []];
+  for (const item of items) {
+    const text = fold(`${item.name} ${item.size ?? ''}`);
+    const parts = text.split(/[^\p{L}\p{N},]+/u);
+    if (words.every((w) => parts.some((p) => p.startsWith(w)))) groups[0].push(item);
+    else if (words.every((w) => text.includes(w))) groups[1].push(item);
+    else if (words.every((w) => `${text} ${fold(item.category)}`.includes(w))) groups[2].push(item);
+  }
+  return groups.flat();
+}

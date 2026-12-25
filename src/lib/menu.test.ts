@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMixDrinks, seedMenu } from './menu';
+import { addMixDrinks, searchMenu, seedMenu } from './menu';
 
 describe('seedMenu', () => {
   it('has only positive integer cent prices', () => {
@@ -68,5 +68,41 @@ describe('addMixDrinks', () => {
       { category: 'Spirituosen', name: 'Sambuca', priceCents: 300 },
     ];
     expect(addMixDrinks(items, (m) => m).map((i) => i.name)).toEqual(['Pils', 'Wodka', 'Wodka Mix', 'Sambuca Mix', 'Mojito', 'Sambuca']);
+  });
+});
+
+describe('searchMenu', () => {
+  const names = (query: string) => searchMenu(seedMenu, query).map((i) => i.name);
+
+  it('ignores case, umlaut dots and ß', () => {
+    expect(names('jager')).toEqual(['Jägermeister', 'Jägermeister Mix']);
+    expect(names('  JÄGER ')).toEqual(['Jägermeister', 'Jägermeister Mix']);
+    expect(names('weissbier')).toContain('Kapuziner Weizen');
+  });
+
+  it('needs every word, size included', () => {
+    expect(searchMenu(seedMenu, 'cola 0,5')).toEqual([{ category: 'Alkoholfrei', name: 'Coca Cola', size: '0,5 l', priceCents: 450 }]);
+    expect(names('jack mix')).toEqual(['Jack Daniels Mix', 'Gentleman Jack Mix']);
+  });
+
+  it('puts word starts first, then matches inside a word', () => {
+    expect(names('gin')).toEqual(['Ginger Ale', 'Gin', 'Gin Mix', 'Virgin Colada (alkoholfrei)']);
+  });
+
+  it('finds a category by name, after the drinks named like it', () => {
+    const items = [
+      { category: 'Whisky', name: 'Jim Beam', priceCents: 350 },
+      { category: 'Cocktails', name: 'Whisky Sour', priceCents: 700 },
+    ];
+    expect(searchMenu(items, 'whisky').map((i) => i.name)).toEqual(['Whisky Sour', 'Jim Beam']);
+  });
+
+  it('finds words behind a slash or bracket', () => {
+    expect(names('snickers')).toEqual(['Twix / Snickers / Mars']);
+    expect(names('veltins 0,5')).toEqual(['Mönchshof/Veltins']);
+  });
+
+  it('returns nothing for an unknown drink', () => {
+    expect(names('Kilkenny')).toEqual([]);
   });
 });

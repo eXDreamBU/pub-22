@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { app, now } from '../state.svelte';
   import {
     addItem,
@@ -23,6 +24,7 @@
     type Tab,
     type TabLine,
   } from '../lib/db';
+  import { searchMenu } from '../lib/menu';
   import { formatEuro, parseEuro, pointsFor, tabTotal } from '../lib/money';
   import { formatDay, formatTime } from './format';
   import Icon from './Icon.svelte';
@@ -55,6 +57,34 @@
       freeError = (err as Error).message;
     }
   }
+
+  // Search across all categories; while something is typed, its hits replace the category's tiles.
+  let search = $state('');
+  let query = $derived(search.trim());
+  let hits = $derived(query ? searchMenu([...products, ...recent], query) : []);
+  let searchInput = $state<HTMLInputElement>();
+  let freePriceInput = $state<HTMLInputElement>();
+
+  function pickCategory(c: string) {
+    picked = c;
+    search = '';
+  }
+
+  function book(p: Product) {
+    addItem(tab, p);
+    if (!query) return;
+    search = '';
+    searchInput?.blur(); // closes the iPad keyboard, which stays open when a button is tapped
+  }
+
+  async function freeFromSearch() {
+    freeName = query;
+    freePrice = freeError = '';
+    pickCategory(FREE);
+    await tick();
+    freePriceInput?.focus();
+  }
+
   let summary = $derived(tabSummary(app.db, tab));
   let count = $derived(tab.lines.reduce((sum, l) => sum + l.qty, 0));
 
@@ -217,19 +247,44 @@
       </div>
     {:else}
 
+    <div class="search">
+      <input
+        placeholder="Getränk suchen"
+        aria-label="Getränk suchen"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        bind:value={search}
+        bind:this={searchInput}
+        onkeydown={(e) => e.key === 'Enter' && searchInput?.blur()}
+      />
+      {#if search}
+        <button
+          aria-label="Suche leeren"
+          onclick={() => {
+            search = '';
+            searchInput?.focus();
+          }}>✕</button
+        >
+      {/if}
+    </div>
+
     <div class="cats">
       <!-- first, so it never hides behind the scrolling category row -->
-      <button class="chip" class:active={free} onclick={() => (picked = FREE)}>{FREE}</button>
+      <button class="chip" class:active={free && !query} onclick={() => pickCategory(FREE)}>{FREE}</button>
       {#each categories as c (c)}
-        <button class="chip" class:active={!free && c === category} onclick={() => (picked = c)}
+        <button class="chip" class:active={!free && !query && c === category} onclick={() => pickCategory(c)}
           ><Icon svg={categoryIcon(c)} size={18} />{c}</button
         >
       {/each}
     </div>
 
     {#snippet tile(p: Product)}
-      <button class="tile" onclick={() => addItem(tab, p)}>
+      <button class="tile" onclick={() => book(p)}>
         <span class="tile-icon"><Icon svg={categoryIcon(p.category)} /></span>
+        {#if query}<span class="muted tile-category">{p.category}</span>{/if}
         <span class="tile-name">{p.name.replaceAll('/', '/​')}</span>
         <span class="tile-foot">
           <span><span class="muted">{p.size ? `${p.size} · ` : ''}</span><b class="num">{formatEuro(p.priceCents)}</b></span>
@@ -238,13 +293,24 @@
       </button>
     {/snippet}
 
-    {#if free}
+    {#if query}
+      {#if hits.length}
+        <div class="tiles">
+          {#each hits as p (`${p.id}\u0000${p.priceCents}`)}{@render tile(p)}{/each}
+        </div>
+      {:else}
+        <div class="no-hit">
+          <p class="muted">„{query}“ steht nicht auf der Karte.</p>
+          <button class="primary" onclick={freeFromSearch}>„{query}“ frei eintragen</button>
+        </div>
+      {/if}
+    {:else if free}
       <div class="free-col">
         <form class="free" onsubmit={bookFree}>
           <input placeholder="Name, z. B. Kilkenny 0,4 l" aria-label="Name" bind:value={freeName} />
           <label class="row">
             <span class="grow">Preis</span>
-            <input class="house-cents num" inputmode="decimal" placeholder="0,00" aria-label="Preis" bind:value={freePrice} />
+            <input class="house-cents num" inputmode="decimal" placeholder="0,00" aria-label="Preis" bind:value={freePrice} bind:this={freePriceInput} />
             <span>€</span>
           </label>
           <label class="row">
@@ -537,8 +603,34 @@
     min-height: 0;
     padding: 1rem 1.2rem;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
     gap: 0.9rem;
+  }
+  .search {
+    position: relative;
+  }
+  .search input {
+    padding-right: 3.2rem;
+  }
+  .search button {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 48px;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border-color: transparent;
+    color: var(--muted);
+  }
+  .no-hit {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    justify-items: start;
+    overflow-wrap: anywhere;
+  }
+  .no-hit p {
+    margin: 0;
   }
   h2 {
     margin: 0;
@@ -607,6 +699,9 @@
     color: var(--accent-ink);
     display: grid;
     place-items: center;
+  }
+  .tile-category {
+    font-size: 0.82rem;
   }
   .tile-name {
     font-weight: 600;
